@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JJK Cursed Database V4 - Tactical Edition</title>
+    <style>
+        :root { --jjk-purple: #8a2be2; --jjk-blue: #00ffff; --bg: #050505; --card: #111; --danger: #ff0055; --special: #ffea00; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; text-align: center; margin: 0; padding: 10px; }
+        h1 { font-size: 1.3rem; text-transform: uppercase; letter-spacing: 3px; color: var(--jjk-purple); text-shadow: 0 0 15px var(--jjk-purple); margin: 20px 0; }
+        
+        .main-box { background: var(--card); border: 2px solid #333; border-radius: 20px; padding: 15px; box-shadow: 0 0 30px rgba(138, 43, 226, 0.1); max-width: 450px; margin: 0 auto; }
+        select { background: #000; color: var(--jjk-blue); border: 1px solid var(--jjk-purple); padding: 12px; width: 100%; margin: 8px 0; border-radius: 10px; font-size: 1rem; outline: none; }
+        button { background: linear-gradient(45deg, var(--jjk-purple), #4b0082); color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px; box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4); }
+        button:active { transform: scale(0.98); opacity: 0.8; }
+
+        #res { display: none; margin-top: 25px; text-align: left; background: #000; padding: 20px; border-radius: 15px; border: 1px dashed var(--jjk-purple); animation: cursedFade 0.5s; }
+        .res-name { font-size: 1.6rem; font-weight: bold; text-align: center; color: var(--jjk-blue); margin-bottom: 5px; text-transform: uppercase; }
+        .danger-tag { background: var(--danger); color: white; padding: 3px 10px; border-radius: 4px; font-size: 0.8rem; display: inline-block; margin-bottom: 15px; text-align: center; font-weight: bold; }
+
+        /* CURSED AURA PROTOTYPE (Siêu nhẹ, 0 bytes ảnh) */
+        .aura-container { height: 140px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; background: radial-gradient(circle, #1a1a1a 0%, #000 70%); border-radius: 10px; }
+        .cursed-aura { position: absolute; width: 90px; height: 90px; border: 2px solid var(--jjk-purple); border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; animation: flux 3s linear infinite; box-shadow: 0 0 15px var(--jjk-purple); }
+        .core { position: relative; font-size: 4rem; z-index: 1; }
+        @keyframes flux { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .stat-bar { background: #222; height: 8px; border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+        .fill { height: 100%; background: linear-gradient(90deg, var(--jjk-purple), var(--jjk-blue)); width: 0; transition: width 1s ease-in-out; }
+        .stat-info { font-size: 0.8rem; color: #aaa; display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+        .info-box { margin-top: 15px; border-top: 1px solid #333; padding-top: 10px; font-size: 0.85rem; line-height: 1.5; color: #ddd; }
+        .info-box b { color: var(--jjk-blue); }
+        
+        .weakness-box { margin-top: 10px; padding: 10px; background: rgba(255, 0, 85, 0.1); border-left: 3px solid var(--danger); border-radius: 4px; }
+        .weakness-title { color: var(--danger); font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; }
+
+        .benchmark-score { font-size: 1.1rem; font-weight: bold; color: var(--jjk-purple); border: 1px solid var(--jjk-purple); display: inline-block; padding: 5px 20px; border-radius: 20px; margin: 15px 0; }
+
+        @keyframes cursedFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <h1>JJK CURSED DB V4</h1>
+
+    <div class="main-box">
+        <select id="s1"></select>
+        <select id="s2"></select>
+        <button onclick="fuse()">Kết Hợp & Phân Tích</button>
+
+        <div id="res">
+            <center><span id="dangerTag" class="danger-tag"></span></center>
+            <div class="res-name" id="resName"></div>
+            
+            <div class="aura-container">
+                <div class="cursed-aura"></div>
+                <div class="core" id="resCore"></div>
+            </div>
+
+            <div class="stat-bar-container">
+                <div class="stat-info">CHÚ LỰC (CE) <span id="v1">0</span></div>
+                <div class="stat-bar"><div id="b1" class="fill"></div></div>
+            </div>
+            <div class="stat-bar-container">
+                <div class="stat-info">THỂ THUẬT (TAI) <span id="v2">0</span></div>
+                <div class="stat-bar"><div id="b2" class="fill"></div></div>
+            </div>
+            <div class="stat-bar-container">
+                <div class="stat-info">TỐC ĐỘ (SPD) <span id="v3">0</span></div>
+                <div class="stat-bar"><div id="b3" class="fill"></div></div>
+            </div>
+
+            <center><div class="benchmark-score" id="totalScore">POWER SCORE: 0</div></center>
+
+            <div class="info-box">
+                <div><b>Thuật thức lai:</b> <span id="skill"></span></div>
+                <div><b>Lãnh địa:</b> <span id="domain"></span></div>
+            </div>
+
+            <div class="weakness-box">
+                <div class="weakness-title">⚠️ ĐIỂM YẾU HỆ THỐNG:</div>
+                <ul id="weakList" style="padding-left:18px; color:#ffeb3b; font-size:0.8rem"></ul>
+            </div>
+            
+            <p id="resPrompt" style="font-size: 0.8rem; color: #888; background: #0a0a0a; padding: 10px; border-radius: 5px; border: 1px dashed #333; margin-top: 15px;"></p>
+        </div>
+    </div>
+
+<script>
+    // Cơ sở dữ liệu toàn bộ nhân vật JJK Tactical Edition
+    const characters = {
+        "Gojo Satoru": {core:"♾️", ce:100, tai:95, spd:100, skill:"Vô Hạ Hạn & Lục Nhãn", domain:"Vô Lượng Không Xứ", weak:"Tốn năng lượng não bộ lớn", prompt:"white hair, glowing blue eyes, black blindfold, infinity barrier"},
+        "Sukuna": {core:"👅", ce:100, tai:100, spd:98, skill:"Ngự Thự Tử & Khai", domain:"Phục Ma Ngự Độc Tử", weak:"Quá kiêu ngạo, tốn thời gian hồi thuật thức", prompt:"four arms, tattoos on face, pinkish spiky hair, dark shrine"},
+        "Itadori Yuji": {core:"🐯", ce:80, tai:98, spd:92, skill:"Kính Lung Quyền & Hắc Thiểm", domain:"Chưa hoàn thiện", weak:"Thiếu thuật thức tầm xa", prompt:"spiky pink hair, muscular build, soul punch aura"},
+        "Fushiguro Megumi": {core:"🐺", ce:82, tai:75, spd:80, skill:"Thập Chủng Ảnh Pháp Thuật", domain:"Khám Hợp Ếch Đình", weak:"Tâm lý chưa vững, dễ triệu hồi Mahoraga", prompt:"spiky black hair, shadows emerging from hands, shikigami wolves"},
+        "Maki Zenin": {core:"🕶️", ce:0, tai:100, spd:98, skill:"Thiên Dữ Chú Phược & Nguyền cụ", domain:"Không có", weak:"Bị khắc chế bởi các đòn chú lực diện rộng", prompt:"long green hair, high pony tail, round glasses, cursed tool katana"},
+        "Nanami Kento": {core:"💼", ce:82, tai:85, spd:80, skill:"Thập Thất Pháp & Hắc Thiểm", domain:"Không có", weak:"Giới hạn thời gian (giờ làm việc)", prompt:"blond hair, sunglasses, suit with tie, ratio technique blade"},
+        "Okkotsu Yuta": {core:"💍", ce:99, tai:88, spd:92, skill:"Sao chép, Phản chuyển & Rika", domain:"Chân Ái Tương Ái", weak:"Phụ thuộc vào Rika (5 phút)", prompt:"disheveled black hair, dark aura, katana, glowing Rika spirit"},
+        "Inumaki Toge": {core:"📣", ce:75, tai:70, spd:82, skill:"Chú Ngôn", domain:"Không có", weak:"Sử dụng quá đà gây kiệt sức, rách cổ họng", prompt:"blond spiky hair, neck warmer covering mouth, megaphone, speech bubble"},
+        "Panda": {core:"🐼", ce:78, tai:92, spd:75, skill:"Đột biến Chú hài", domain:"Không có", weak:"Dễ bị phá hủy nếu mất Lõi chú lực", prompt:"giant panda, powerful arms, glowing eyes, multiple cursed cores"},
+        "Kugisaki Nobara": {core:"🔨", ce:75, tai:78, spd:75, skill:"Thứ Thuật", domain:"Không có", weak:"Thiếu thuật thức tầm gần", prompt:"blond short hair, school uniform, hammer and nails, straw doll"},
+        "Yuki Tsukumo": {core:"🪐", ce:92, tai:95, spd:88, skill:"Tinh Tú Phẫn Nộ & Khối lượng", domain:"Không có", weak:"Tạo ra lỗ đen có thể tiêu diệt chính mình", prompt:"long blonde hair, white shikigami Garuda, massive power aura"},
+        "Kenjaku": {core:"🧠", ce:95, tai:85, spd:85, skill:"Thao túng chú linh & Trọng lực", weak:"Phụ thuộc vào cơ thể vật chủ", prompt:"stitch on forehead, dark robes, brain exposed, dark aura"},
+        "Toji Fushiguro": {core:"🗡️", ce:0, tai:100, spd:100, skill:"Thiên Dữ Chú Phược & Nguyền cụ", domain:"Không có", weak:"Mất đi lợi thế ẩn nấp nếu bị phát hiện", prompt:"black hair, scars under eyes, tight suit, multiple cursed tools"},
+        "Choso": {core:"🩸", ce:88, tai:85, spd:82, skill:"Xích Huyết Thao Thuật", domain:"Không có", weak:"Thiếu hụt máu nếu dùng quá đà", prompt:"blood stripes on nose, dark suit, piercing blood technique"},
+        "Mahoraga": {core:"⚙️", ce:90, tai:98, spd:85, skill:"Thích Lịch Giáo & Thích nghi", weak:"Có thể bị hạ gục trước khi kịp thích nghi", prompt:"giant white monster, wheel on head, sword of extermination"},
+        "Jogo": {core:"🌋", ce:85, tai:70, spd:75, skill:"Vô Thượng Chú Hải (Lửa)", domain:"Cái Thành Ma Nham", weak:"Thể chất mỏng manh", prompt:"volcano for head, only one eye, covered in lava, dark shrine"},
+        "Hanami": {core:"🌳", ce:82, tai:88, spd:78, skill:"Tai Họa Thực Vật", domain:"Không có", weak:"Bị khắc chế bởi các đòn chú lực cường độ cao", prompt:"giant tree creature, covered in plants, glowing eyes, powerful arms"},
+        "Dagon": {core:"🐙", ce:80, tai:70, spd:70, skill:"Thao túng nước & Bạch tuộc", domain:"Đãng Uẩn Bình Sinh", weak:"Thể chất mỏng manh khi chưa phân thân", prompt:"giant red octopus, covered in tentacles, powerful arms, dark shrine"},
+        "Mahito": {core:"💀", ce:88, tai:82, spd:85, skill:"Vô Vi Chuyển Biến", domain:"Tự Phụ Điên Biến", weak:"Linh hồn có thể bị tổn thương bởi người hiểu bản chất linh hồn", prompt:"stitched face, grey hair, multiple limbs, dark aura, terrifying shrine"}
+    };
+
+    // Tự động nạp danh sách vào thẻ Select
+    const sel1 = document.getElementById('s1'), sel2 = document.getElementById('s2');
+    Object.keys(characters).sort().forEach(n => {
+        let opt = `<option>${n}</option>`; sel1.innerHTML += opt; sel2.innerHTML += opt;
+    });
+
+    function fuse() {
+        const n1 = sel1.value, n2 = sel2.value;
+        if(n1 === n2) return alert("Vui lòng chọn 2 nhân vật khác nhau để cộng hưởng!");
+        
+        const c1 = characters[n1], c2 = characters[n2];
+        const resBox = document.getElementById('res');
+        resBox.style.display = "block";
+        document.getElementById('resCore').innerText = c1.core;
+        document.getElementById('resName').innerText = n1 + " × " + n2;
+
+        // Tính toán thông số (Lấy trung bình cộng)
+        const stats = {ce:Math.round((c1.ce+c2.ce)/2), tai:Math.round((c1.tai+c2.tai)/2), spd:Math.round((c1.spd+c2.spd)/2)};
+        let totalPower = stats.ce + stats.tai + stats.spd;
+        document.getElementById('totalScore').innerText = `POWER SCORE: ${totalPower}`;
+
+        // Cập nhật giao diện bar
+        const update = (id, barId, val) => { document.getElementById(id).innerText = val + "/100"; document.getElementById(barId).style.width = val + "%"; };
+        update('v1', 'b1', stats.ce); update('v2', 'b2', stats.tai); update('v3', 'b3', stats.spd);
+
+        // Đánh giá cấp bậc & rủi ro (Nâng cấp)
+        const dTag = document.getElementById('dangerTag');
+        if(stats.ce >= 95) { dTag.innerText = "ĐỘ NGUY HIỂM: ĐẶC CẤP"; dTag.style.background = "#ff0055"; }
+        else if(totalPower > 250) { dTag.innerText = "ĐỘ NGUY HIỂM: CẤP 1"; dTag.style.background = "#ff8800"; }
+        else { dTag.innerText = "ĐỘ NGUY HIỂM: CẤP 2"; dTag.style.background = "#ffeb3b"; dTag.style.color="#000"; }
+
+        // Hiển thị thông tin
+        document.getElementById('skill').innerText = `${c1.skill} + ${c2.skill}`;
+        document.getElementById('domain').innerText = c1.domain !== "Không có" ? c1.domain : c2.domain;
+
+        // Điểm yếu
+        const weakList = document.getElementById('weakList');
+        weakList.innerHTML = `<li>${c1.weak}</li><li>${c2.weak}</li>`;
+        if(stats.ce >= 95) weakList.innerHTML += `<li style="color:red">Cảnh báo: Cộng hưởng Chú lực Đặc cấp có thể gây ra hiện tượng nứt linh hồn.</li>`;
+
+        // Prompt Hình ảnh AI (Để copy)
+        document.getElementById('resPrompt').innerText = `PROMPT HÌNH ẢNH AI: "A close-up portrait of a fusion character between ${n1} and ${n2}, ${c1.prompt}, ${c2.prompt}, with a powerful cursed energy aura surrounding them, jujutsu kaisen anime style, hyper-realistic details, cinematic lighting, 8k resolution."`;
+    }
+</script>
+</body>
+</html>
